@@ -1,0 +1,13 @@
+{
+  "paginas": [
+    {
+      "titulo": "Introducción",
+      "texto": "Hola tú. <3\n\nNo sé si esto te sorprende,\npero aquí estoy,\nempezando este librito\nsolo para ti.\n\nCada página es un día,\ncada día es algo tuyo.\n\nBienvenida."
+    },
+    {
+      "titulo": "Día 2",
+      "fotos": ["img/arbolcerezo.jpeg"],
+      "texto": "Hola linda\n\nHoy más que algo especial,\nquería que vieras un árbol lindo\nque me encontré en el camino.\n\nEstaba lindo y me recordó\nun poco a ti: alta, bonita\ny floreciendo junto al sol ❤️\n\nEspero que te guste."
+    }
+  ]
+}

@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>YourBook · editor</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#fbf7f1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✏️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=EB+Garamond:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/libro.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  :root {
+    --fondo: #fbf7f1;
+    --carta: #ffffff;
+    --borde: #eadfd3;
+    --suave: #8c7663;
+    --ok: #3f8f5b;
+    --warn: #b7791f;
+    --mal: #c2413b;
+    --ui: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    font: 15px/1.45 var(--ui);
+    color: var(--tinta);
+    background: var(--fondo);
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+
+  /* ── Barra ── */
+  .barra {
+    position: sticky; top: 0; z-index: 50;
+    display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+    padding: .7rem 1rem;
+    padding-top: max(.7rem, env(safe-area-inset-top));
+    background: rgba(251,247,241,.88);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--borde);
+  }
+  .marca { font: 600 1.7rem/1 'Caveat', cursive; white-space: nowrap; }
+  .marca span { color: var(--rosa); }
+  .acciones { display: flex; align-items: center; gap: .5rem; min-width: 0; }
+
+  .chip {
+    display: inline-flex; align-items: center; gap: .35rem;
+    padding: .2rem .65rem;
+    border-radius: 999px;
+    font-size: .8rem; font-weight: 500;
+    background: #f1e9df; color: var(--suave);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .chip.sucio { background: #fde9f1; color: var(--rosa); }
+  .chip.ok    { background: #e5f3e9; color: var(--ok); }
+  .chip.warn  { background: #fdf1dc; color: var(--warn); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+    padding: .55rem 1rem;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    background: var(--carta);
+    cursor: pointer;
+    font-weight: 500;
+    transition: background .15s, border-color .15s, transform .1s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  a.btn { text-decoration: none; color: var(--tinta); }
+  .btn:hover   { border-color: #d6c6b6; }
+  .btn:active  { transform: scale(.97); }
+  .btn:disabled { opacity: .45; cursor: default; transform: none; }
+  .btn.primario { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+  .btn.primario:hover { background: var(--rosa); border-color: var(--rosa); }
+  .btn.rosa { background: var(--rosa); border-color: var(--rosa); color: #fff; }
+  .btn.peligro { color: var(--mal); }
+  .btn.chico { padding: .35rem .7rem; font-size: .85rem; border-radius: 8px; }
+  .btn.icono { width: 40px; padding: .5rem 0; }
+
+  /* ── Layout ── */
+  .layout {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr) 440px;
+    gap: 1.25rem;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 1.25rem;
+    align-items: start;
+  }
+  .panel {
+    background: var(--carta);
+    border: 1px solid var(--borde);
+    border-radius: 16px;
+    padding: 1rem;
+  }
+  h2 { margin: 0; font-size: 1rem; font-weight: 600; }
+  .panel-cab { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .8rem; }
+
+  /* ── Lista ── */
+  .lista-wrap { position: sticky; top: 76px; max-height: calc(100vh - 96px); display: flex; flex-direction: column; }
+  #lista { list-style: none; margin: 0; padding: 0; overflow-y: auto; display: flex; flex-direction: column; gap: .4rem; }
+  .item {
+    display: flex; align-items: center; gap: .6rem;
+    padding: .45rem;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .item:hover { background: #faf5ef; }
+  .item.sel { background: #fdf0f5; border-color: #f3c7da; }
+  .item-thumb {
+    flex: 0 0 44px; height: 44px;
+    border-radius: 8px;
+    background: #f3ece3 center / cover;
+    display: grid; place-items: center;
+    font: 600 1.1rem 'Caveat', cursive; color: var(--suave);
+  }
+  .item-info { flex: 1; min-width: 0; }
+  .item-titulo { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item-meta { font-size: .78rem; color: var(--suave); display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
+  .tag { padding: 0 .45rem; border-radius: 999px; font-size: .72rem; font-weight: 600; background: #f1e9df; }
+  .tag.prog { background: #fde9f1; color: var(--rosa); }
+  .tag.hoy  { background: var(--rosa); color: #fff; }
+  .tag.nuevo { background: #fff3d6; color: var(--warn); }
+  .item-mover { display: flex; flex-direction: column; }
+  .item-mover button {
+    border: 0; background: none; cursor: pointer; padding: 0 .3rem;
+    color: #c2ad99; font-size: .8rem; line-height: 1.3;
+  }
+  .item-mover button:hover { color: var(--tinta); }
+
+  .revision { margin-top: .8rem; display: flex; flex-direction: column; gap: .35rem; }
+  .aviso { font-size: .8rem; padding: .45rem .6rem; border-radius: 8px; background: #fdf1dc; color: #7a5212; }
+  .aviso.info { background: #eef4fb; color: #2d5785; }
+  .aviso.mal  { background: #fbe6e4; color: #8f2a25; }
+  .lista-pie { margin-top: .8rem; display: flex; flex-wrap: wrap; gap: .4rem; }
+
+  /* ── Editor ── */
+  .vacio { text-align: center; padding: 3rem 1rem; color: var(--suave); }
+  .vacio .grande { font: 600 2rem 'Caveat', cursive; color: var(--tinta); margin: 0 0 .3rem; }
+  .campo { display: flex; flex-direction: column; gap: .35rem; margin-bottom: 1.1rem; }
+  .campo > span, .campo > label { font-weight: 600; font-size: .88rem; }
+  .fila { display: grid; grid-template-columns: 1fr 180px; gap: .8rem; }
+  input[type=text], input[type=url], input[type=date], input[type=password], textarea {
+    width: 100%;
+    padding: .65rem .8rem;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    background: #fffdfa;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input:focus, textarea:focus { border-color: var(--rosa); box-shadow: 0 0 0 3px rgba(215,87,143,.15); }
+  textarea {
+    min-height: 220px;
+    resize: vertical;
+    font: 400 1.35rem/1.45 'Caveat', cursive;
+  }
+  .ayuda { font-size: .78rem; color: var(--suave); }
+  .ayuda.ok  { color: var(--ok); }
+  .ayuda.mal { color: var(--mal); }
+  .emojis { display: flex; gap: .3rem; flex-wrap: wrap; }
+  .emojis button {
+    border: 1px solid var(--borde); background: #fffdfa; border-radius: 8px;
+    padding: .15rem .5rem; cursor: pointer; font-size: 1rem;
+  }
+  .emojis button:hover { border-color: var(--rosa); }
+
+  .dropzone {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2rem;
+    padding: 1.3rem 1rem;
+    border: 2px dashed #e0cfbf;
+    border-radius: 14px;
+    background: #fffaf5;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .dropzone:hover, .dropzone.encima { border-color: var(--rosa); background: #fdf0f5; }
+  .dropzone strong { font-size: .95rem; }
+  .dropzone .ico { font-size: 1.6rem; }
+  .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: .6rem; margin-top: .6rem; }
+  .thumb { position: relative; border-radius: 10px; overflow: hidden; background: #f3ece3; aspect-ratio: 1; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb .peso {
+    position: absolute; left: 4px; bottom: 4px;
+    padding: 0 .35rem; border-radius: 6px;
+    font-size: .68rem; font-weight: 600; color: #fff; background: rgba(0,0,0,.55);
+  }
+  .thumb .pend { background: var(--rosa); }
+  .thumb .ctrl { position: absolute; top: 4px; right: 4px; display: flex; gap: 3px; }
+  .thumb .ctrl button {
+    width: 24px; height: 24px; border: 0; border-radius: 6px;
+    background: rgba(255,255,255,.92); cursor: pointer; font-size: .75rem; line-height: 1;
+  }
+  .thumb.procesando { display: grid; place-items: center; font-size: .8rem; color: var(--suave); }
+
+  /* ── Preview ── */
+  .preview-wrap { position: sticky; top: 76px; }
+  .preview-escena {
+    margin: 1.4rem auto 1.6rem;
+    width: min(400px, 100%);
+    height: 560px;
+  }
+  .preview-escena .pagina-card { transition: none; }
+  .preview-nota { font-size: .78rem; color: var(--suave); text-align: center; margin: 0; }
+
+  /* ── Diálogo ── */
+  dialog {
+    width: min(520px, calc(100vw - 2rem));
+    padding: 0;
+    border: 0;
+    border-radius: 18px;
+    box-shadow: 0 30px 80px -20px rgba(43,33,24,.5);
+    color: var(--tinta);
+  }
+  dialog::backdrop { background: rgba(43,33,24,.45); backdrop-filter: blur(3px); }
+  .dlg-cuerpo { padding: 1.3rem 1.3rem .6rem; }
+  .dlg-cuerpo h3 { margin: 0 0 .3rem; font: 600 1.7rem 'Caveat', cursive; }
+  .dlg-cuerpo ol { padding-left: 1.2rem; margin: .4rem 0 1rem; font-size: .85rem; color: var(--suave); }
+  .dlg-cuerpo ol li { margin-bottom: .2rem; }
+  .dlg-pie { display: flex; justify-content: flex-end; gap: .5rem; padding: .8rem 1.3rem 1.2rem; }
+  .fila3 { display: grid; grid-template-columns: 1fr 1fr 90px; gap: .6rem; }
+
+  .progreso { list-style: none; padding: 0; margin: .5rem 0 0; font-size: .88rem; }
+  .progreso li { padding: .2rem 0; color: var(--suave); }
+  .progreso li.hecho { color: var(--ok); }
+  .progreso li.error { color: var(--mal); }
+
+  /* ── Toast ── */
+  #toast {
+    position: fixed; left: 50%; bottom: max(1.2rem, env(safe-area-inset-bottom)); z-index: 200;
+    transform: translate(-50%, 160%);
+    max-width: calc(100vw - 2rem);
+    padding: .7rem 1.1rem;
+    border-radius: 12px;
+    font-size: .9rem;
+    color: #fff;
+    background: var(--tinta);
+    box-shadow: 0 12px 30px -10px rgba(0,0,0,.5);
+    transition: transform .35s cubic-bezier(.3,1.3,.5,1);
+  }
+  #toast.ver { transform: translate(-50%, 0); }
+  #toast.mal { background: var(--mal); }
+
+  .solo-movil { display: none; }
+
+  /* ── Responsive ── */
+  @media (max-width: 1180px) {
+    .layout { grid-template-columns: 300px minmax(0, 1fr); }
+    .preview-wrap { grid-column: 2; position: static; }
+  }
+  @media (max-width: 760px) {
+    .layout { grid-template-columns: 1fr; padding: .8rem; gap: .8rem; }
+    .lista-wrap { position: static; max-height: none; }
+    .preview-wrap { grid-column: auto; }
+    .solo-movil { display: inline-flex; }
+    body:not(.editando) #editor, body:not(.editando) #preview-wrap { display: none; }
+    body.editando .lista-wrap { display: none; }
+    .fila { grid-template-columns: 1fr; }
+    .marca small { display: none; }
+    #btn-publicar .txt { display: none; }
+    .preview-escena { height: 520px; }
+    .chip { max-width: 38vw; }
+  }
+</style>
+</head>
+<body>
+
+<header class="barra">
+  <div class="marca">YourBook <span>✿</span></div>
+  <div class="acciones">
+    <span class="chip" id="estado">cargando…</span>
+    <button class="btn icono" id="btn-ajustes" title="Conexión con GitHub" aria-label="Conexión con GitHub">⚙︎</button>
+    <button class="btn primario" id="btn-publicar" disabled>🚀 <span class="txt">Publicar</span></button>
+  </div>
+</header>
+
+<main class="layout">
+
+  <!-- ── Lista de páginas ── -->
+  <aside class="panel lista-wrap">
+    <div class="panel-cab">
+      <h2>Páginas <span id="cuenta" class="ayuda"></span></h2>
+      <button class="btn rosa chico" id="btn-nueva">+ Nueva página</button>
+    </div>
+    <ol id="lista"></ol>
+    <div class="revision" id="revision"></div>
+    <div class="lista-pie">
+      <button class="btn chico" id="btn-ordenar">Ordenar por fecha</button>
+      <button class="btn chico" id="btn-exportar">Exportar JSON</button>
+      <label class="btn chico">Importar<input type="file" accept="application/json,.json" id="in-importar" hidden></label>
+      <a class="btn chico" href="./" target="_blank" rel="noopener">Ver sitio ↗</a>
+    </div>
+  </aside>
+
+  <!-- ── Editor ── -->
+  <section class="panel" id="editor">
+    <div id="editor-vacio" class="vacio">
+      <p class="grande">¿Qué le dejas hoy?</p>
+      <p>Elige una página de la lista o crea una nueva.</p>
+    </div>
+
+    <form id="form" hidden autocomplete="off" onsubmit="return false">
+      <div class="panel-cab">
+        <button type="button" class="btn icono solo-movil" id="btn-volver" aria-label="Volver">←</button>
+        <h2 id="ed-cab">Editar página</h2>
+        <button type="button" class="btn chico peligro" id="btn-borrar">Eliminar</button>
+      </div>
+
+      <div class="fila">
+        <div class="campo">
+          <label for="f-titulo">Título</label>
+          <input type="text" id="f-titulo" maxlength="60" placeholder="Día 4">
+        </div>
+        <div class="campo">
+          <label for="f-fecha">Se abre el</label>
+          <input type="date" id="f-fecha">
+          <span class="ayuda" id="f-fecha-ayuda"></span>
+        </div>
+      </div>
+
+      <div class="campo">
+        <label for="f-texto">Texto</label>
+        <div class="emojis" id="emojis"></div>
+        <textarea id="f-texto" placeholder="Hola linda…&#10;&#10;Escribe normal, los saltos de línea se respetan."></textarea>
+        <span class="ayuda">Escribe tal cual: los Enter se respetan. <b>*palabra*</b> = resaltado rosa · <b>_palabra_</b> = subrayado.</span>
+      </div>
+
+      <div class="campo">
+        <span>Fotos</span>
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Agregar fotos">
+          <span class="ico">📷</span>
+          <strong>Toca para elegir fotos</strong>
+          <span class="ayuda">o arrástralas / pégalas aquí (Ctrl+V) · se comprimen solas</span>
+          <input type="file" id="f-fotos" accept="image/*" multiple hidden>
+        </div>
+        <div class="thumbs" id="thumbs"></div>
+      </div>
+
+      <div class="campo">
+        <label for="f-media">Canción o video <span class="ayuda">(YouTube o Spotify, opcional)</span></label>
+        <input type="url" id="f-media" placeholder="Pega el link tal cual lo compartes">
+        <span class="ayuda" id="f-media-ayuda"></span>
+      </div>
+    </form>
+  </section>
+
+  <!-- ── Vista previa ── -->
+  <section class="panel preview-wrap" id="preview-wrap" hidden>
+    <h2>Así lo verá ella</h2>
+    <div class="libro-escena preview-escena">
+      <div class="hojas-fondo"></div>
+      <div class="espiral" id="prev-espiral" aria-hidden="true"></div>
+      <div class="paginas-stack"><div class="pagina-card activa" id="preview"></div></div>
+    </div>
+    <p class="preview-nota" id="preview-nota"></p>
+  </section>
+</main>
+
+<!-- ── Ajustes ── -->
+<dialog id="dlg-ajustes">
+  <form method="dialog" class="dlg-cuerpo" id="form-ajustes">
+    <h3>Conectar con GitHub</h3>
+    <p class="ayuda" style="margin:0 0 .6rem">Con esto el botón <b>Publicar</b> sube las fotos y el texto directo a tu repo y Vercel/Pages lo actualiza solo. El token se queda <b>solo en este navegador</b>.</p>
+    <ol>
+      <li>Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained token</a></li>
+      <li><b>Repository access:</b> Only select repositories → <i>yourbook</i></li>
+      <li><b>Permissions → Contents:</b> Read and write</li>
+      <li>Genera, copia y pégalo aquí.</li>
+    </ol>
+    <div class="fila3">
+      <div class="campo"><label for="c-owner">Usuario</label><input type="text" id="c-owner"></div>
+      <div class="campo"><label for="c-repo">Repo</label><input type="text" id="c-repo"></div>
+      <div class="campo"><label for="c-branch">Rama</label><input type="text" id="c-branch"></div>
+    </div>
+    <div class="campo">
+      <label for="c-token">Token</label>
+      <input type="password" id="c-token" placeholder="github_pat_…">
+      <span class="ayuda" id="c-estado"></span>
+    </div>
+  </form>
+  <div class="dlg-pie">
+    <button class="btn chico" id="c-olvidar">Olvidar token</button>
+    <button class="btn chico" id="c-cancelar">Cerrar</button>
+    <button class="btn chico primario" id="c-guardar">Guardar y probar</button>
+  </div>
+</dialog>
+
+<!-- ── Publicar ── -->
+<dialog id="dlg-publicar">
+  <div class="dlg-cuerpo">
+    <h3>Publicar cambios</h3>
+    <div class="campo">
+      <label for="p-mensaje">Mensaje del commit</label>
+      <input type="text" id="p-mensaje">
+    </div>
+    <p class="ayuda" id="p-resumen"></p>
+    <ul class="progreso" id="p-progreso"></ul>
+  </div>
+  <div class="dlg-pie">
+    <button class="btn chico" id="p-cerrar">Cerrar</button>
+    <button class="btn chico rosa" id="p-ok">Publicar ahora</button>
+  </div>
+</dialog>
+
+<div id="toast" role="status"></div>
+
+<script src="js/pagina.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const RUTA_JSON = 'data/paginas.json';
+  const CARPETA_FOTOS = 'img/dias';
+  const MAX_LADO = 1280;            // px del lado más largo (de sobra para celular y lightbox)
+  const CALIDAD  = 0.75;
+  const EMOJIS   = ['❤️', '🤍', '🌸', '✨', '🥹', '🫶', '😊', ';)', '<3'];
+
+  const $ = (s) => document.querySelector(s);
+  const store = {
+    get(k, def) { try { const v = localStorage.getItem(k); return v == null ? def : JSON.parse(v); } catch (e) { return def; } },
+    set(k, v)   { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+    del(k)      { try { localStorage.removeItem(k); } catch (e) {} }
+  };
+
+  /* ════════ Estado ════════ */
+  let cfg = Object.assign({ owner: 'StanlyDev', repo: 'yourbook', branch: 'main', token: '' }, store.get('yb-cfg', {}));
+  let paginas   = [];
+  let original  = '[]';          // JSON publicado (para saber si hay cambios)
+  let jsonSha   = null;          // sha del paginas.json en GitHub al cargar
+  let sel       = -1;
+  const pendientes = new Map();  // ruta -> { blob, url, bytes }
+  const locales    = new Map();  // ruta -> objectURL (fotos subidas que aún no despliega Vercel)
+
+  const resolver = (ruta) => locales.get(ruta) || ruta;
+  const conectado = () => !!cfg.token;
+
+  /* ════════ Utilidades ════════ */
+  function toast(msg, mal) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.className = 'ver' + (mal ? ' mal' : '');
+    clearTimeout(toast.t);
+    toast.t = setTimeout(() => { t.className = ''; }, mal ? 5000 : 2600);
+  }
+  const kb = (b) => b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+
+  function normalizar(p) {
+    const n = {
+      titulo: (p.titulo || '').trim(),
+      fecha:  p.fecha || '',
+      texto:  (p.texto || '').replace(/<br\s*\/?>/gi, '\n'),
+      fotos:  YB.fotosDe(p).map((f) => f.replace(/^\//, '')),
+      media:  p.media || p.video || ''
+    };
+    return n;
+  }
+  /* Lo que se guarda en el JSON: sin campos vacíos */
+  function limpiar(lista) {
+    return lista.map((p) => {
+      const o = {};
+      if (p.titulo) o.titulo = p.titulo.trim();
+      if (p.fecha)  o.fecha  = p.fecha;
+      if (p.fotos && p.fotos.length) o.fotos = p.fotos.slice();
+      if (p.media && p.media.trim()) o.media = p.media.trim();
+      if (p.texto && p.texto.trim()) o.texto = p.texto.replace(/\s+$/, '');
+      return o;
+    });
+  }
+  const serializar = (lista) => JSON.stringify({ paginas: limpiar(lista) }, null, 2) + '\n';
+  const hayCambios = () => serializar(paginas) !== original;
+
+  function b64aTexto(b64) {
+    const bin = atob(b64.replace(/\s/g, ''));
+    return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
+  }
+  const blobAB64 = (blob) => new Promise((ok, mal) => {
+    const r = new FileReader();
+    r.onload = () => ok(String(r.result).split(',')[1]);
+    r.onerror = mal;
+    r.readAsDataURL(blob);
+  });
+  const b64ABlob = (dataUrl) => fetch(dataUrl).then((r) => r.blob());
+
+  /* ════════ GitHub ════════ */
+  async function gh(ruta, opts) {
+    opts = opts || {};
+    const r = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}${ruta}`, {
+      method: opts.method || 'GET',
+      headers: Object.assign({
+        'Accept': 'application/vnd.github+json',
+        'Authorization': `Bearer ${cfg.token}`,
+        'X-GitHub-Api-Version': '2022-11-28'
+      }, opts.body ? { 'Content-Type': 'application/json' } : {}),
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+      cache: 'no-store'
+    });
+    if (!r.ok) {
+      let m = r.statusText;
+      try { m = (await r.json()).message || m; } catch (e) {}
+      const err = new Error(`GitHub ${r.status}: ${m}`);
+      err.status = r.status;
+      throw err;
+    }
+    return r.status === 204 ? null : r.json();
+  }
+
+  async function leerJsonRemoto(ref) {
+    try {
+      const c = await gh(`/contents/${RUTA_JSON}?ref=${encodeURIComponent(ref || cfg.branch)}`);
+      return { sha: c.sha, texto: b64aTexto(c.content) };
+    } catch (e) {
+      if (e.status === 404) return { sha: null, texto: null };
+      throw e;
+    }
+  }
+
+  /* ════════ Carga ════════ */
+  async function cargar() {
+    let texto = null;
+    if (conectado()) {
+      try {
+        const r = await leerJsonRemoto();
+        jsonSha = r.sha;
+        texto = r.texto;
+      } catch (e) {
+        toast('No pude leer de GitHub: ' + e.message, true);
+      }
+    }
+    if (texto == null) {
+      try {
+        const r = await fetch(RUTA_JSON, { cache: 'no-cache' });
+        if (r.ok) texto = await r.text();
+      } catch (e) {}
+    }
+    let datos = { paginas: [] };
+    try { if (texto) datos = JSON.parse(texto); } catch (e) { toast('paginas.json tiene un error de formato', true); }
+    paginas  = (datos.paginas || []).map(normalizar);
+    original = serializar(paginas);
+
+    await recuperarBorrador();
+    pintarLista();
+    estado();
+    if (window.innerWidth > 760 && paginas.length) seleccionar(paginas.length - 1);
+  }
+
+  /* ════════ Borrador local (por si se cierra la pestaña) ════════ */
+  async function guardarBorrador() {
+    if (!hayCambios()) { store.del('yb-borrador'); return; }
+    const fotos = [];
+    for (const [ruta, p] of pendientes) {
+      if (!p.dataUrl) p.dataUrl = 'data:' + p.blob.type + ';base64,' + await blobAB64(p.blob);
+      fotos.push([ruta, p.dataUrl]);
+    }
+    const okConFotos = store.set('yb-borrador', { cuando: Date.now(), base: original, paginas, fotos });
+    if (!okConFotos) store.set('yb-borrador', { cuando: Date.now(), base: original, paginas, fotos: [] });
+  }
+  let tBorrador;
+  const programarBorrador = () => { clearTimeout(tBorrador); tBorrador = setTimeout(guardarBorrador, 600); };
+
+  async function recuperarBorrador() {
+    const b = store.get('yb-borrador', null);
+    if (!b || !b.paginas) return;
+    if (serializar(b.paginas) === original) { store.del('yb-borrador'); return; }
+    const cuando = new Date(b.cuando).toLocaleString('es', { dateStyle: 'medium', timeStyle: 'short' });
+    const aviso = b.base !== original ? '\n\nOjo: el librito cambió en GitHub desde entonces.' : '';
+    if (!confirm(`Tienes un borrador sin publicar (${cuando}).\n¿Lo recupero?${aviso}`)) { store.del('yb-borrador'); return; }
+    paginas = b.paginas.map(normalizar);
+    for (const [ruta, dataUrl] of (b.fotos || [])) {
+      const blob = await b64ABlob(dataUrl);
+      const url = URL.createObjectURL(blob);
+      pendientes.set(ruta, { blob, url, bytes: blob.size, dataUrl });
+      locales.set(ruta, url);
+    }
+  }
+
+  /* ════════ Fechas / estado de cada página ════════ */
+  function estadoFecha(p) {
+    const hoy = YB.hoyISO();
+    if (!p.fecha) return { txt: 'siempre visible', cls: '' };
+    if (p.fecha === hoy) return { txt: 'hoy', cls: 'hoy' };
+    if (p.fecha < hoy)   return { txt: YB.formatFecha(p.fecha), cls: '' };
+    const d = YB.diasEntre(hoy, p.fecha);
+    return { txt: d === 1 ? 'mañana' : `${YB.formatFecha(p.fecha)} · en ${d} días`, cls: 'prog' };
+  }
+
+  function siguienteFecha() {
+    const hoy = YB.hoyISO();
+    const ult = paginas.map((p) => p.fecha).filter(Boolean).sort().pop();
+    return !ult || ult < hoy ? hoy : YB.sumarDias(ult, 1);
+  }
+
+  /* ════════ Lista ════════ */
+  function pintarLista() {
+    const publicadas = JSON.parse(original).paginas;
+    const ol = $('#lista');
+    ol.innerHTML = '';
+    paginas.forEach((p, i) => {
+      const li = document.createElement('li');
+      li.className = 'item' + (i === sel ? ' sel' : '');
+      const f = estadoFecha(p);
+      const foto = p.fotos[0];
+      const cambio = JSON.stringify(limpiar([p])[0]) !== JSON.stringify(publicadas[i] || null);
+      li.innerHTML = `
+        <div class="item-thumb" style="${foto ? `background-image:url('${YB.esc(resolver(foto))}')` : ''}">${foto ? '' : i + 1}</div>
+        <div class="item-info">
+          <div class="item-titulo">${YB.esc(p.titulo || 'Sin título')}</div>
+          <div class="item-meta">
+            <span class="tag ${f.cls}">${YB.esc(f.txt)}</span>
+            ${p.fotos.length ? `<span>📷 ${p.fotos.length}</span>` : ''}
+            ${p.media ? '<span>🎵</span>' : ''}
+            ${cambio ? '<span class="tag nuevo">sin publicar</span>' : ''}
+          </div>
+        </div>
+        <div class="item-mover">
+          <button type="button" data-mover="-1" aria-label="Subir" ${i === 0 ? 'disabled' : ''}>▲</button>
+          <button type="button" data-mover="1" aria-label="Bajar" ${i === paginas.length - 1 ? 'disabled' : ''}>▼</button>
+        </div>`;
+      li.addEventListener('click', (e) => {
+        const m = e.target.closest('[data-mover]');
+        if (m) { e.stopPropagation(); mover(i, +m.dataset.mover); return; }
+        seleccionar(i);
+      });
+      ol.appendChild(li);
+    });
+    const prog = paginas.filter((p) => p.fecha && p.fecha > YB.hoyISO()).length;
+    $('#cuenta').textContent = `· ${paginas.length}` + (prog ? ` (${prog} programadas)` : '');
+    revisar();
+  }
+
+  function mover(i, d) {
+    const j = i + d;
+    if (j < 0 || j >= paginas.length) return;
+    [paginas[i], paginas[j]] = [paginas[j], paginas[i]];
+    if (sel === i) sel = j; else if (sel === j) sel = i;
+    cambio();
+  }
+
+  /* ════════ Revisión / validaciones ════════ */
+  function revisar() {
+    const av = [];
+    const hoy = YB.hoyISO();
+
+    if (!conectado()) av.push(['info', 'Sin token de GitHub: puedes editar y exportar el JSON, pero no publicar. Toca ⚙︎.']);
+
+    paginas.forEach((p, i) => {
+      const n = `Página ${i + 1}`;
+      if (!p.texto.trim() && !p.fotos.length && !p.media) av.push(['mal', `${n} está vacía.`]);
+      if (p.media && !YB.media(p.media)) av.push(['mal', `${n}: el link de música/video no es de YouTube ni Spotify.`]);
+      if (p.fotos.length > 6) av.push(['', `${n} tiene ${p.fotos.length} fotos; más de 6 se siente pesado en la libreta.`]);
+      if (p.texto.length > 900) av.push(['', `${n} tiene mucho texto (${p.texto.length} caracteres); ella tendrá que hacer scroll dentro de la hoja.`]);
+    });
+
+    const fechas = paginas.map((p) => p.fecha).filter(Boolean);
+    const dup = fechas.filter((f, i) => fechas.indexOf(f) !== i);
+    [...new Set(dup)].forEach((f) => av.push(['', `Hay varias páginas que se abren el ${YB.formatFecha(f, true)}.`]));
+
+    if (fechas.some((f, i) => i > 0 && f < fechas[i - 1])) {
+      av.push(['', 'El orden de las páginas no coincide con sus fechas. Usa "Ordenar por fecha".']);
+    }
+
+    /* huecos: días futuros sin página entre la primera y la última programada */
+    const unicas = [...new Set(fechas)].sort();
+    const huecos = [];
+    for (let i = 1; i < unicas.length; i++) {
+      for (let d = YB.sumarDias(unicas[i - 1], 1); d < unicas[i]; d = YB.sumarDias(d, 1)) {
+        if (d >= hoy) huecos.push(d);
+      }
+    }
+    if (huecos.length) {
+      av.push(['', `Días sin página: ${huecos.slice(0, 4).map((d) => YB.formatFecha(d)).join(', ')}${huecos.length > 4 ? ` y ${huecos.length - 4} más` : ''}.`]);
+    }
+
+    const ult = unicas[unicas.length - 1];
+    if (ult && ult >= hoy) {
+      const d = YB.diasEntre(hoy, ult);
+      av.push(['info', d === 0 ? 'Tienes contenido hasta hoy. ¡Programa el de mañana!' : `Tienes contenido programado hasta el ${YB.formatFecha(ult, true)} (${d} día${d > 1 ? 's' : ''} más).`]);
+    } else if (paginas.length) {
+      av.push(['', 'No hay nada programado para mañana: ella verá "Vuelve mañana" sin página nueva.']);
+    }
+
+    $('#revision').innerHTML = av.map(([c, t]) => `<div class="aviso ${c}">${YB.esc(t)}</div>`).join('');
+  }
+
+  /* ════════ Estado general ════════ */
+  function estado() {
+    const e = $('#estado');
+    const c = hayCambios();
+    const n = paginas.filter((p, i) => JSON.stringify(limpiar([p])[0]) !== JSON.stringify((JSON.parse(original).paginas[i]) || null)).length;
+    if (c) { e.className = 'chip sucio'; e.textContent = `● ${n || 1} cambio${n > 1 ? 's' : ''} sin publicar`; }
+    else if (!conectado()) { e.className = 'chip warn'; e.textContent = 'sin conectar'; }
+    else { e.className = 'chip ok'; e.textContent = '✓ todo publicado'; }
+    $('#btn-publicar').disabled = !c;
+  }
+
+  function cambio() {
+    pintarLista();
+    estado();
+    if (sel >= 0) previsualizar();
+    programarBorrador();
+  }
+
+  /* ════════ Editor ════════ */
+  const F = {
+    titulo: $('#f-titulo'), fecha: $('#f-fecha'), texto: $('#f-texto'), media: $('#f-media')
+  };
+
+  function seleccionar(i) {
+    sel = i;
+    const p = paginas[i];
+    $('#editor-vacio').hidden = !!p;
+    $('#form').hidden = !p;
+    $('#preview-wrap').hidden = !p;
+    document.body.classList.toggle('editando', !!p);
+    if (!p) { pintarLista(); return; }
+    $('#ed-cab').textContent = `Página ${i + 1}`;
+    F.titulo.value = p.titulo;
+    F.fecha.value  = p.fecha;
+    F.texto.value  = p.texto;
+    F.media.value  = p.media;
+    ayudaFecha();
+    ayudaMedia();
+    pintarThumbs();
+    pintarLista();
+    previsualizar();
+    if (window.innerWidth <= 760) window.scrollTo(0, 0);
+  }
+
+  function ayudaFecha() {
+    const p = paginas[sel];
+    const el = $('#f-fecha-ayuda');
+    if (!p.fecha) { el.textContent = 'Sin fecha: siempre visible.'; el.className = 'ayuda'; return; }
+    const f = estadoFecha(p);
+    el.textContent = f.cls === 'prog' ? `Se desbloquea ${f.txt === 'mañana' ? 'mañana' : 'el ' + YB.formatFecha(p.fecha, true)}.` :
+                     f.cls === 'hoy' ? 'Visible desde hoy.' : 'Ya está visible.';
+    el.className = 'ayuda' + (f.cls === 'prog' ? ' ok' : '');
+  }
+  function ayudaMedia() {
+    const v = F.media.value.trim();
+    const el = $('#f-media-ayuda');
+    if (!v) { el.textContent = ''; return; }
+    const m = YB.media(v);
+    el.textContent = m ? `✓ ${m.nombre} detectado` : '✗ No reconozco ese link (usa uno de YouTube o Spotify)';
+    el.className = 'ayuda ' + (m ? 'ok' : 'mal');
+  }
+
+  F.titulo.addEventListener('input', () => { paginas[sel].titulo = F.titulo.value; cambio(); });
+  F.texto .addEventListener('input', () => { paginas[sel].texto  = F.texto.value;  cambio(); });
+  F.fecha .addEventListener('change', () => { paginas[sel].fecha = F.fecha.value; ayudaFecha(); cambio(); });
+  F.media .addEventListener('input', () => { paginas[sel].media  = F.media.value;  ayudaMedia(); cambio(); });
+
+  /* Emojis rápidos */
+  $('#emojis').innerHTML = EMOJIS.map((e) => `<button type="button">${YB.esc(e)}</button>`).join('');
+  $('#emojis').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const t = F.texto, ins = b.textContent;
+    const a = t.selectionStart, z = t.selectionEnd;
+    t.setRangeText(ins, a, z, 'end');
+    t.focus();
+    t.dispatchEvent(new Event('input'));
+  });
+
+  $('#btn-nueva').addEventListener('click', () => {
+    const fecha = siguienteFecha();
+    paginas.push({ titulo: `Día ${paginas.length + 1}`, fecha, texto: '', fotos: [], media: '' });
+    cambio();
+    seleccionar(paginas.length - 1);
+    setTimeout(() => F.texto.focus(), 50);
+  });
+
+  $('#btn-borrar').addEventListener('click', () => {
+    const p = paginas[sel];
+    if (!confirm(`¿Eliminar "${p.titulo || 'esta página'}"?`)) return;
+    paginas.splice(sel, 1);
+    const sig = Math.min(sel, paginas.length - 1);
+    sel = -1;
+    cambio();
+    if (window.innerWidth > 760 && sig >= 0) seleccionar(sig); else seleccionar(-1);
+  });
+  $('#btn-volver').addEventListener('click', () => seleccionar(-1));
+
+  $('#btn-ordenar').addEventListener('click', () => {
+    const actualP = paginas[sel];
+    /* las que no tienen fecha (intro) van primero, en su orden */
+    const sin = paginas.filter((p) => !p.fecha);
+    const con = paginas.filter((p) => p.fecha).sort((a, b) => a.fecha.localeCompare(b.fecha));
+    paginas = sin.concat(con);
+    sel = paginas.indexOf(actualP);
+    cambio();
+    toast('Ordenado por fecha');
+  });
+
+  /* ════════ Fotos ════════ */
+  const dz = $('#dropzone'), inFotos = $('#f-fotos');
+  dz.addEventListener('click', () => inFotos.click());
+  dz.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inFotos.click(); } });
+  inFotos.addEventListener('change', () => { agregarFotos([...inFotos.files]); inFotos.value = ''; });
+  ['dragenter', 'dragover'].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add('encima'); }));
+  ['dragleave', 'drop'].forEach((ev) => dz.addEventListener(ev, () => dz.classList.remove('encima')));
+  dz.addEventListener('drop', (e) => { e.preventDefault(); agregarFotos([...e.dataTransfer.files]); });
+  document.addEventListener('paste', (e) => {
+    if (sel < 0) return;
+    const files = [...(e.clipboardData ? e.clipboardData.files : [])].filter((f) => f.type.startsWith('image/'));
+    if (files.length) { e.preventDefault(); agregarFotos(files); }
+  });
+
+  async function decodificar(file) {
+    try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) {}
+    return new Promise((ok, mal) => {
+      const img = new Image();
+      const u = URL.createObjectURL(file);
+      img.onload = () => { ok(img); URL.revokeObjectURL(u); };
+      img.onerror = () => { mal(new Error('formato')); URL.revokeObjectURL(u); };
+      img.src = u;
+    });
+  }
+  const aBlob = (c, tipo, q) => new Promise((ok) => c.toBlob(ok, tipo, q));
+
+  async function comprimir(file) {
+    const img = await decodificar(file);
+    const w0 = img.width || img.naturalWidth, h0 = img.height || img.naturalHeight;
+    const s = Math.min(1, MAX_LADO / Math.max(w0, h0));
+    const c = document.createElement('canvas');
+    c.width = Math.round(w0 * s); c.height = Math.round(h0 * s);
+    const cx = c.getContext('2d');
+    cx.imageSmoothingQuality = 'high';
+    cx.drawImage(img, 0, 0, c.width, c.height);
+    if (img.close) img.close();
+    let blob = await aBlob(c, 'image/webp', CALIDAD), ext = 'webp';
+    if (!blob || blob.type !== 'image/webp') { blob = await aBlob(c, 'image/jpeg', 0.8); ext = 'jpg'; }
+    /* Si la original ya era liviana y del tamaño correcto, se queda la original */
+    if (s === 1 && blob.size >= file.size && /^image\/(jpeg|webp)$/.test(file.type)) {
+      return { blob: file, ext: file.type === 'image/webp' ? 'webp' : 'jpg' };
+    }
+    return { blob, ext };
+  }
+
+  async function agregarFotos(files) {
+    files = files.filter((f) => f.type.startsWith('image/') || /\.(heic|heif)$/i.test(f.name));
+    if (!files.length || sel < 0) return;
+    const p = paginas[sel];
+    const cont = $('#thumbs');
+    for (const file of files) {
+      const ph = document.createElement('div');
+      ph.className = 'thumb procesando';
+      ph.textContent = 'comprimiendo…';
+      cont.appendChild(ph);
+      try {
+        const { blob, ext } = await comprimir(file);
+        const base = (p.fecha || YB.hoyISO()) + '-' + Math.random().toString(36).slice(2, 7);
+        const ruta = `${CARPETA_FOTOS}/${base}.${ext}`;
+        const url = URL.createObjectURL(blob);
+        pendientes.set(ruta, { blob, url, bytes: blob.size, original: file.size });
+        locales.set(ruta, url);
+        p.fotos.push(ruta);
+        toast(`📷 ${kb(file.size)} → ${kb(blob.size)}`);
+      } catch (e) {
+        const heic = /heic|heif/i.test(file.type + file.name);
+        toast(heic ? 'Ese HEIC no lo puede abrir este navegador. Elige la foto desde el celular o expórtala a JPG.' : `No pude abrir ${file.name}`, true);
+      }
+      ph.remove();
+    }
+    pintarThumbs();
+    cambio();
+  }
+
+  function pintarThumbs() {
+    const p = paginas[sel];
+    $('#thumbs').innerHTML = p.fotos.map((f, i) => {
+      const pend = pendientes.get(f);
+      return `<div class="thumb">
+        <img src="${YB.esc(resolver(f))}" alt="">
+        ${pend ? `<span class="peso pend">${kb(pend.bytes)} · nueva</span>` : ''}
+        <div class="ctrl">
+          ${i > 0 ? `<button type="button" data-f="izq" data-i="${i}" aria-label="Mover a la izquierda">◀</button>` : ''}
+          ${i < p.fotos.length - 1 ? `<button type="button" data-f="der" data-i="${i}" aria-label="Mover a la derecha">▶</button>` : ''}
+          <button type="button" data-f="x" data-i="${i}" aria-label="Quitar foto">✕</button>
+        </div></div>`;
+    }).join('');
+  }
+  $('#thumbs').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-f]');
+    if (!b) return;
+    const fotos = paginas[sel].fotos, i = +b.dataset.i;
+    if (b.dataset.f === 'x') fotos.splice(i, 1);
+    if (b.dataset.f === 'izq') [fotos[i - 1], fotos[i]] = [fotos[i], fotos[i - 1]];
+    if (b.dataset.f === 'der') [fotos[i + 1], fotos[i]] = [fotos[i], fotos[i + 1]];
+    pintarThumbs();
+    cambio();
+  });
+
+  /* ════════ Vista previa ════════ */
+  $('#prev-espiral').innerHTML = '<span></span>'.repeat(YB.ANILLOS);
+  let tPrev;
+  function previsualizar() {
+    clearTimeout(tPrev);
+    tPrev = setTimeout(() => {
+      const p = paginas[sel];
+      if (!p) return;
+      const hoy = YB.hoyISO();
+      $('#preview').innerHTML = YB.renderPagina(p, sel + 1, {
+        src: resolver,
+        sticker: p.fecha === hoy && sel > 0 ? 'Hoy' : ''
+      });
+      const f = estadoFecha(p);
+      $('#preview-nota').textContent = f.cls === 'prog'
+        ? `🔒 Hasta el ${YB.formatFecha(p.fecha, true)} ella verá un sobre sellado con cuenta regresiva.`
+        : 'Ella la verá así en el librito.';
+    }, 60);
+  }
+
+  /* ════════ Exportar / importar ════════ */
+  $('#btn-exportar').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([serializar(paginas)], { type: 'application/json' }));
+    a.download = 'paginas.json';
+    a.click();
+    if (pendientes.size) toast('Ojo: las fotos nuevas solo se suben con Publicar.', true);
+  });
+  $('#in-importar').addEventListener('change', async (e) => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    try {
+      const d = JSON.parse(await f.text());
+      if (!Array.isArray(d.paginas)) throw 0;
+      paginas = d.paginas.map(normalizar);
+      sel = -1;
+      cambio();
+      seleccionar(-1);
+      toast(`Importadas ${paginas.length} páginas`);
+    } catch (err) { toast('Ese archivo no es un paginas.json válido', true); }
+  });
+
+  /* ════════ Ajustes ════════ */
+  const dlgA = $('#dlg-ajustes');
+  function abrirAjustes() {
+    $('#c-owner').value = cfg.owner; $('#c-repo').value = cfg.repo;
+    $('#c-branch').value = cfg.branch; $('#c-token').value = cfg.token;
+    $('#c-estado').textContent = cfg.token ? 'Token guardado en este navegador.' : '';
+    $('#c-estado').className = 'ayuda';
+    dlgA.showModal();
+  }
+  $('#btn-ajustes').addEventListener('click', abrirAjustes);
+  $('#c-cancelar').addEventListener('click', () => dlgA.close());
+  $('#c-olvidar').addEventListener('click', () => {
+    cfg.token = ''; store.set('yb-cfg', cfg); $('#c-token').value = '';
+    $('#c-estado').textContent = 'Token borrado de este navegador.';
+    estado(); revisar();
+  });
+  $('#c-guardar').addEventListener('click', async () => {
+    cfg = {
+      owner: $('#c-owner').value.trim(), repo: $('#c-repo').value.trim(),
+      branch: $('#c-branch').value.trim() || 'main', token: $('#c-token').value.trim()
+    };
+    store.set('yb-cfg', cfg);
+    const est = $('#c-estado');
+    est.textContent = 'Probando…'; est.className = 'ayuda';
+    try {
+      const repo = await gh('');
+      if (!repo.permissions || !repo.permissions.push) throw new Error('El token no tiene permiso de escritura (Contents: Read and write).');
+      est.textContent = `✓ Conectado a ${repo.full_name}${repo.private ? ' (privado)' : ' (público)'}`;
+      est.className = 'ayuda ok';
+      if (!hayCambios()) { await cargar(); }
+      else { const r = await leerJsonRemoto(); jsonSha = r.sha; }
+      estado(); revisar();
+    } catch (e) {
+      est.textContent = '✗ ' + e.message;
+      est.className = 'ayuda mal';
+    }
+  });
+
+  /* ════════ Publicar ════════ */
+  const dlgP = $('#dlg-publicar');
+  function mensajeSugerido() {
+    const pub = JSON.parse(original).paginas;
+    const tocadas = paginas.filter((p, i) => JSON.stringify(limpiar([p])[0]) !== JSON.stringify(pub[i] || null));
+    const nombres = tocadas.slice(0, 3).map((p) => p.titulo || 'sin título');
+    return 'Librito: ' + (nombres.length ? nombres.join(', ') + (tocadas.length > 3 ? '…' : '') : 'reordenar páginas');
+  }
+  function fotosUsadasPendientes() {
+    const usadas = new Set(paginas.flatMap((p) => p.fotos));
+    return [...pendientes.keys()].filter((r) => usadas.has(r));
+  }
+
+  $('#btn-publicar').addEventListener('click', () => {
+    if (!conectado()) { abrirAjustes(); toast('Primero conecta tu GitHub', true); return; }
+    const errores = paginas.filter((p) => p.media && !YB.media(p.media)).length;
+    $('#p-mensaje').value = mensajeSugerido();
+    const nf = fotosUsadasPendientes();
+    const peso = nf.reduce((s, r) => s + pendientes.get(r).bytes, 0);
+    $('#p-resumen').textContent = `Se subirá paginas.json${nf.length ? ` + ${nf.length} foto${nf.length > 1 ? 's' : ''} (${kb(peso)})` : ''} en un solo commit a ${cfg.owner}/${cfg.repo}@${cfg.branch}.` +
+      (errores ? ` ⚠ Hay ${errores} link(s) de música/video que no se reconocen.` : '');
+    $('#p-progreso').innerHTML = '';
+    $('#p-ok').disabled = false;
+    dlgP.showModal();
+  });
+  $('#p-cerrar').addEventListener('click', () => dlgP.close());
+
+  function paso(txt) {
+    const li = document.createElement('li');
+    li.textContent = '… ' + txt;
+    $('#p-progreso').appendChild(li);
+    return {
+      ok(t)  { li.textContent = '✓ ' + (t || txt); li.className = 'hecho'; },
+      mal(t) { li.textContent = '✗ ' + t; li.className = 'error'; }
+    };
+  }
+
+  $('#p-ok').addEventListener('click', async () => {
+    $('#p-ok').disabled = true;
+    let s;
+    try {
+      s = paso('Leyendo la última versión del repo');
+      const ref  = await gh(`/git/ref/heads/${encodeURIComponent(cfg.branch)}`);
+      const head = ref.object.sha;
+      const com  = await gh(`/git/commits/${head}`);
+      const remoto = await leerJsonRemoto(head);
+      s.ok();
+
+      if (jsonSha && remoto.sha && remoto.sha !== jsonSha) {
+        if (!confirm('paginas.json cambió en GitHub desde que abriste el editor (¿lo editaste en otro lado?).\n¿Sobrescribir con lo que tienes aquí?')) {
+          paso('').mal('Cancelado. Recarga la página para traer la versión nueva.');
+          $('#p-ok').disabled = false;
+          return;
+        }
+      }
+
+      const arbol = [];
+      const fotos = fotosUsadasPendientes();
+      for (let i = 0; i < fotos.length; i++) {
+        s = paso(`Subiendo foto ${i + 1} de ${fotos.length}`);
+        const b = await gh('/git/blobs', { method: 'POST', body: { content: await blobAB64(pendientes.get(fotos[i]).blob), encoding: 'base64' } });
+        arbol.push({ path: fotos[i], mode: '100644', type: 'blob', sha: b.sha });
+        s.ok(`Foto ${i + 1} de ${fotos.length} subida`);
+      }
+
+      s = paso('Guardando páginas');
+      const json = serializar(paginas);
+      const bj = await gh('/git/blobs', { method: 'POST', body: { content: json, encoding: 'utf-8' } });
+      arbol.push({ path: RUTA_JSON, mode: '100644', type: 'blob', sha: bj.sha });
+      const tree = await gh('/git/trees', { method: 'POST', body: { base_tree: com.tree.sha, tree: arbol } });
+      const nuevo = await gh('/git/commits', { method: 'POST', body: {
+        message: $('#p-mensaje').value.trim() || mensajeSugerido(), tree: tree.sha, parents: [head]
+      } });
+      await gh(`/git/refs/heads/${encodeURIComponent(cfg.branch)}`, { method: 'PATCH', body: { sha: nuevo.sha } });
+      s.ok('Publicado');
+
+      original = json;
+      jsonSha  = bj.sha;
+      fotos.forEach((r) => pendientes.delete(r));
+      store.del('yb-borrador');
+      pintarLista(); estado();
+      const li = document.createElement('li');
+      li.className = 'hecho';
+      li.innerHTML = `🎉 Listo. Tu hosting lo actualiza en ~1 min. <a href="${nuevo.html_url}" target="_blank" rel="noopener">ver commit</a>`;
+      $('#p-progreso').appendChild(li);
+      toast('Publicado 🚀');
+    } catch (e) {
+      if (s) s.mal(e.message);
+      $('#p-ok').disabled = false;
+    }
+  });
+
+  /* Aviso al cerrar con cambios */
+  addEventListener('beforeunload', (e) => {
+    if (hayCambios()) { guardarBorrador(); e.preventDefault(); e.returnValue = ''; }
+  });
+
+  cargar();
+  if (!conectado()) setTimeout(() => toast('Tip: conecta GitHub en ⚙︎ para publicar desde aquí'), 800);
+})();
+</script>
+</body>
+</html>

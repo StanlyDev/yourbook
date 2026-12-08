@@ -2,416 +2,299 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Para ti 🤍</title>
+<meta name="description" content="Un librito con algo bonito para ti, cada día.">
+<meta name="theme-color" content="#fbf7f1">
+<meta name="robots" content="noindex">
+<!-- Vista previa al mandar el link por WhatsApp. Cambia TU-DOMINIO por el real -->
+<meta property="og:title" content="Para ti 🤍">
+<meta property="og:description" content="Un librito con algo bonito para ti, cada día.">
+<meta property="og:image" content="https://TU-DOMINIO/img/animation/ezgif-frame-041.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=EB+Garamond:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/animation/ezgif-frame-001.jpg">
+<link rel="stylesheet" href="css/libro.css">
 <style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
   body {
     margin: 0;
-    padding: 0;
-    background: url("img/wmremove-transformed.jpeg") center/cover no-repeat;
-    background-attachment: fixed;
+    color: var(--tinta);
+    background: #fbf7f1;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Papel fijo (background-attachment: fixed no funciona en iPhone) */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -10;
+    background: #fbf7f1 url("img/wmremove-transformed.jpeg") center / cover no-repeat;
   }
 
-  /* ══ PARALLAX FRAMES ══ */
-  .vs-section {
-    position: relative;
-    height: 500vh;
-  }
+  /* ══ ANIMACIÓN POR FRAMES ══ */
+  .vs-section { position: relative; height: 500vh; }
   .vs-sticky {
     position: sticky;
     top: 0;
     height: 100vh;
-    width: 100%;
+    height: 100svh;
     overflow: hidden;
   }
-  #frame-canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    display: block;
+  #frame-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  .carga {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    width: 0;
+    z-index: 100;
+    background: linear-gradient(90deg, #f3a6c6, var(--rosa));
+    transition: width .25s ease, opacity .6s ease .3s;
   }
+  .carga.lista { opacity: 0; }
+
   #scroll-hint {
     position: absolute;
-    bottom: 2rem;
     left: 50%;
+    bottom: max(2rem, env(safe-area-inset-bottom));
     transform: translateX(-50%);
     z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
     pointer-events: none;
-    transition: opacity 0.6s ease;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-  .container_mouse {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    font-family: sans-serif;
-    font-size: 12px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #fff;
+    transition: opacity .6s ease;
+    font: 600 1.15rem 'Caveat', cursive;
+    color: var(--tinta);
   }
   .mouse-btn {
-    margin: 0 auto;
-    width: 40px;
-    height: 80px;
-    border: 3px solid #fff;
-    border-radius: 20px;
+    width: 28px; height: 46px;
+    border: 2.5px solid var(--tinta);
+    border-radius: 16px;
     display: flex;
+    justify-content: center;
+    padding-top: 8px;
   }
   .mouse-scroll {
-    display: block;
-    width: 20px;
-    height: 20px;
-    background: linear-gradient(170deg, #fff, #ccc);
-    border-radius: 50%;
-    margin: auto;
-    animation: scrolling13 1s linear infinite;
+    width: 5px; height: 9px;
+    border-radius: 3px;
+    background: var(--rosa);
+    animation: rueda 1.4s ease-in-out infinite;
   }
-  @keyframes scrolling13 {
-    0%   { opacity: 0; transform: translateY(-20px); }
-    100% { opacity: 1; transform: translateY(20px); }
+  @keyframes rueda {
+    0%   { opacity: 0; transform: translateY(-4px); }
+    40%  { opacity: 1; }
+    100% { opacity: 0; transform: translateY(14px); }
   }
 
-  /* ══ CARTA ══ */
-  .carta-section {
-    position: relative;
-    height: 1560vh;
+  /* Botón para saltar directo al librito (visitas siguientes) */
+  .saltar {
+    position: fixed;
+    left: 50%;
+    bottom: max(1.2rem, env(safe-area-inset-bottom));
+    z-index: 90;
+    transform: translate(-50%, 200%);
+    opacity: 0;
+    pointer-events: none;
+    padding: .55rem 1.2rem .6rem;
+    border: 0;
+    border-radius: 999px;
+    font: 600 1.2rem 'Caveat', cursive;
+    color: #fff;
+    background: var(--tinta);
+    box-shadow: 0 10px 24px -8px rgba(43,33,24,.6);
+    cursor: pointer;
+    transition: transform .45s cubic-bezier(.3,1.4,.5,1), opacity .3s, background .2s;
   }
+  .saltar.mostrar { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
+  @media (hover: hover) { .saltar:hover { background: var(--rosa); } }
+
+  /* ══ CARTA ══ */
+  .carta-section { position: relative; height: 900vh; }
   .carta-sticky {
     position: sticky;
     top: 0;
     height: 100vh;
-    width: 100%;
+    height: 100svh;
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
   }
-  .carta-inner {
-    max-width: 640px;
-    width: 90%;
-    padding: 2rem 1rem;
-  }
+  .carta-inner { width: min(640px, 88vw); }
   .carta-line {
-    font-family: 'Caveat', cursive;
-    font-size: 2.2rem;
-    color: #000;
-    line-height: 1.6;
-    opacity: 0;
-    transform: translateY(18px);
-    transition: opacity 0.5s ease, transform 0.5s ease;
     display: block;
-    margin-bottom: 0.4em;
+    width: fit-content;
+    margin-bottom: .1em;
+    padding: 0 .3em .05em 0;
+    font: 400 clamp(1.5rem, 1rem + 2.4vw, 2.3rem)/1.55 'Caveat', cursive;
+    color: var(--tinta);
+    /* efecto "se va escribiendo" de izquierda a derecha */
+    clip-path: inset(0 100% 0 0);
+    opacity: .2;
+    transition: clip-path 1.1s cubic-bezier(.45,.05,.3,1), opacity .4s ease;
   }
-  .carta-line.visible {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  .carta-line.visible { clip-path: inset(0 0 0 0); opacity: 1; }
   .carta-line.firma {
-    font-size: 1.6rem;
-    color: #333;
-    font-style: italic;
-    text-align: right;
-    margin-top: 0.8em;
+    margin: .6em 0 0 auto;
+    font-size: clamp(1.35rem, 1rem + 1.6vw, 1.9rem);
+    font-weight: 600;
+    color: var(--rosa);
   }
 
   /* ══ LIBRO ══ */
   .libro-section {
     position: relative;
     min-height: 100vh;
+    min-height: 100svh;
+    padding: 4.5rem 1rem 5rem;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 4rem 1rem;
-    box-sizing: border-box;
-    background: rgba(6, 6, 8, 0.92);
-  }
-  .libro-wrapper {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2rem;
-    width: 100%;
-  }
-
-  /* Escena 3D */
-  .libro-escena {
-    perspective: 1800px;
-    width: min(380px, 88vw);
-    height: min(520px, 120vw);
-    position: relative;
-  }
-  .libro-escena::after {
-    content: '';
-    position: absolute;
-    bottom: -18px;
-    left: 10%;
-    width: 80%;
-    height: 18px;
-    background: radial-gradient(ellipse, rgba(0,0,0,0.55) 0%, transparent 70%);
-    border-radius: 50%;
-    filter: blur(5px);
-  }
-
-  /* Stack de páginas */
-  .paginas-stack {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    transform-style: preserve-3d;
-  }
-
-  /* Cada página */
-  .pagina-card {
-    position: absolute;
-    inset: 0;
-    transform-style: preserve-3d;
-    transform-origin: center bottom;
-    transition: transform 0.75s cubic-bezier(0.645, 0.045, 0.355, 1.000),
-                opacity   0.75s ease;
-    border-radius: 6px 6px 4px 4px;
-  }
-  .pagina-card.saliendo {
-    transform: rotateX(90deg) translateZ(60px);
-    opacity: 0;
-    pointer-events: none;
-  }
-  .pagina-card.entrando {
-    transform: rotateX(-25deg) translateZ(-40px) scale(0.92);
-    opacity: 0;
-    pointer-events: none;
-    z-index: 0;
-  }
-  .pagina-card.activa {
-    transform: rotateX(0deg) translateZ(0px) scale(1);
-    opacity: 1;
-    z-index: 10;
-  }
-
-  /* Cara de la página */
-  .pagina-cara {
-    position: absolute;
-    inset: 0;
-    border-radius: 6px 6px 4px 4px;
-    background: #fdf6e8;
-    background-image:
-      repeating-linear-gradient(
-        transparent,
-        transparent 31px,
-        rgba(180,150,100,0.18) 31px,
-        rgba(180,150,100,0.18) 32px
-      );
-    box-shadow:
-      0 2px 6px rgba(0,0,0,0.15),
-      0 8px 30px rgba(0,0,0,0.35),
-      inset 0 0 40px rgba(200,169,122,0.08);
-    padding: 2.2rem 1.8rem 1.5rem;
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
+    gap: 2.4rem;
     overflow: hidden;
+    background:
+      radial-gradient(120% 70% at 50% 0%, rgba(255,255,255,0) 0%, rgba(246,214,227,.55) 100%),
+      linear-gradient(180deg, rgba(251,247,241,0) 0%, rgba(251,240,238,.9) 22%, #f8e6e8 100%);
   }
-  /* Doblez esquina */
-  .pagina-cara::before {
-    content: '';
-    position: absolute;
-    top: 0; right: 0;
-    width: 0; height: 0;
-    border-style: solid;
-    border-width: 0 28px 28px 0;
-    border-color: transparent rgba(180,150,100,0.35) transparent transparent;
-    border-radius: 0 6px 0 0;
-  }
-  /* Margen rojo */
-  .pagina-cara::after {
-    content: '';
-    position: absolute;
-    top: 0; left: 42px;
-    width: 1px; height: 100%;
-    background: rgba(200, 100, 100, 0.25);
-  }
-
-  .pagina-contenido {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 0.9rem;
-    padding-left: 18px;
-    overflow-y: auto;
-    overflow-x: hidden;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(160,120,64,0.3) transparent;
-  }
-  .pagina-contenido::-webkit-scrollbar       { width: 4px; }
-  .pagina-contenido::-webkit-scrollbar-track { background: transparent; }
-  .pagina-contenido::-webkit-scrollbar-thumb { background: rgba(160,120,64,0.35); border-radius: 2px; }
-
-  .pagina-titulo {
-    font-family: 'EB Garamond', serif;
-    font-size: 1.05rem;
-    font-style: italic;
-    color: #5c3d1e;
-    border-bottom: 1px solid rgba(139,99,64,0.3);
-    padding-bottom: 0.5rem;
+  .libro-cabecera { text-align: center; }
+  .libro-kicker {
     margin: 0;
-    line-height: 32px;
-    flex-shrink: 0;
+    font: italic 400 1rem 'EB Garamond', Georgia, serif;
+    letter-spacing: .04em;
+    color: #9b7f69;
   }
-  .pagina-texto {
-    font-family: 'Caveat', cursive;
-    font-size: 1.2rem;
-    color: #3a2510;
-    line-height: 32px;
+  .libro-titulo {
     margin: 0;
+    font: 600 clamp(2.6rem, 2rem + 3vw, 3.4rem)/1 'Caveat', cursive;
+    color: var(--tinta);
   }
-  .pagina-img {
-    width: 100%;
-    max-height: 220px;
-    object-fit: cover;
-    border-radius: 4px;
-    opacity: 0.92;
-    flex-shrink: 0;
-    cursor: zoom-in;
-    transition: opacity 0.2s;
-  }
-  .pagina-img:hover { opacity: 1; }
-  .pagina-video {
-    width: 100%;
-    border: none;
-    border-radius: 4px;
-    aspect-ratio: 16/9;
-    flex-shrink: 0;
-  }
-  .num-pagina {
-    font-family: 'EB Garamond', serif;
-    font-size: 0.72rem;
-    color: #a07840;
-    text-align: center;
-    padding-top: 0.6rem;
-    letter-spacing: 0.12em;
-    flex-shrink: 0;
-  }
+  .libro-titulo span { color: var(--rosa); }
 
-  /* ── Controles ── */
-  .libro-controles {
-    display: flex;
-    align-items: center;
-    gap: 2rem;
-  }
+  .libro-controles { display: flex; align-items: center; gap: 1.4rem; }
   .libro-btn {
-    background: rgba(255,255,255,0.08);
-    border: 1px solid rgba(255,255,255,0.25);
-    color: #fff;
-    width: 48px; height: 48px;
+    width: 50px; height: 50px;
+    display: grid;
+    place-items: center;
+    border: 1.5px solid rgba(43,33,24,.2);
     border-radius: 50%;
-    font-size: 1.3rem;
+    color: var(--tinta);
+    background: rgba(255,255,255,.65);
+    backdrop-filter: blur(6px);
     cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: background 0.2s, transform 0.15s;
-    user-select: none;
-    -webkit-user-select: none;
+    transition: background .2s, color .2s, border-color .2s, transform .15s;
+    -webkit-tap-highlight-color: transparent;
   }
-  .libro-btn:hover    { background: rgba(255,255,255,0.18); transform: scale(1.08); }
-  .libro-btn:active   { transform: scale(0.95); }
-  .libro-btn:disabled { opacity: 0.3; cursor: default; transform: none; }
+  .libro-btn svg { width: 22px; height: 22px; }
+  @media (hover: hover) {
+    .libro-btn:hover:not(:disabled) { background: var(--rosa); color: #fff; border-color: var(--rosa); transform: scale(1.06); }
+  }
+  .libro-btn:active:not(:disabled) { transform: scale(.94); }
+  .libro-btn:disabled { opacity: .3; cursor: default; }
+  .libro-btn:focus-visible { outline: 2px solid var(--rosa); outline-offset: 3px; }
   .libro-indicador {
-    font-family: 'EB Garamond', serif;
-    font-size: 1rem;
-    color: rgba(255,255,255,0.5);
-    letter-spacing: 0.15em;
-    min-width: 70px;
+    min-width: 84px;
     text-align: center;
+    font: 400 .95rem 'EB Garamond', Georgia, serif;
+    letter-spacing: .14em;
+    color: #8c745f;
   }
+
+  /* Pétalos */
+  .petalos { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .petalo {
+    position: absolute;
+    top: -30px;
+    width: 12px; height: 16px;
+    border-radius: 150% 0 150% 0;
+    background: linear-gradient(135deg, #fbd3e3, #ec8fb6);
+    opacity: .75;
+    animation: caer linear infinite;
+  }
+  @keyframes caer {
+    0%   { transform: translate(0, -5vh) rotate(0deg); }
+    50%  { transform: translate(40px, 55vh) rotate(200deg); }
+    100% { transform: translate(-20px, 115vh) rotate(380deg); }
+  }
+  .libro-cabecera, .libro-escena, .libro-controles { position: relative; z-index: 1; }
 
   /* ══ LIGHTBOX ══ */
   #lightbox {
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.93);
     z-index: 9999;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-items: center;
+    background: rgba(24,18,13,.94);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.3s ease;
+    transition: opacity .3s ease;
   }
-  #lightbox.visible {
-    opacity: 1;
-    pointer-events: all;
-  }
+  #lightbox.visible { opacity: 1; pointer-events: auto; }
   #lightbox img {
     max-width: 92vw;
-    max-height: 88vh;
+    max-height: 86vh;
+    max-height: 86svh;
     object-fit: contain;
-    border-radius: 6px;
-    box-shadow: 0 8px 40px rgba(0,0,0,0.8);
-    transform: scale(0.92);
-    transition: transform 0.3s ease;
-    /* evita que el clic en la imagen cierre el lightbox */
-    pointer-events: none;
+    border: 8px solid #fff;
+    border-bottom-width: 28px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.6);
+    transform: scale(.94) rotate(-1deg);
+    transition: transform .35s cubic-bezier(.3,1.3,.5,1);
   }
-  #lightbox.visible img {
-    transform: scale(1);
-  }
-  #lightbox-close {
+  #lightbox.visible img { transform: scale(1) rotate(0); }
+  .lb-btn {
     position: absolute;
-    top: 1.2rem;
-    right: 1.4rem;
+    width: 46px; height: 46px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
     color: #fff;
-    font-size: 2rem;
+    background: rgba(255,255,255,.12);
     cursor: pointer;
-    line-height: 1;
-    opacity: 0.7;
-    transition: opacity 0.2s;
-    background: none;
-    border: none;
-    padding: 0.4rem;
+    font-size: 1.4rem;
+    transition: background .2s;
   }
-  #lightbox-close:hover { opacity: 1; }
+  .lb-btn:hover { background: var(--rosa); }
+  #lb-cerrar { top: max(1rem, env(safe-area-inset-top)); right: 1rem; }
+  #lb-ant { left: 1rem; top: 50%; transform: translateY(-50%); }
+  #lb-sig { right: 1rem; top: 50%; transform: translateY(-50%); }
+  .lb-btn[hidden] { display: none; }
 
-  /* ══ RESPONSIVE ══ */
   @media (max-width: 768px) {
-    #scroll-hint       { bottom: 3.5rem; }
-    .mouse-btn         { width: 32px; height: 64px; }
-    .mouse-scroll      { width: 16px; height: 16px; }
-    .carta-line        { font-size: 1.6rem; }
-    .carta-line.firma  { font-size: 1.2rem; }
-    .pagina-cara       { padding: 1.8rem 1.4rem 1.2rem; }
-    .pagina-texto      { font-size: 1.1rem; }
+    #scroll-hint { bottom: max(3rem, env(safe-area-inset-bottom)); }
+    .libro-section { padding-top: 3.5rem; gap: 2rem; }
   }
-  @media (min-width: 769px) {
-    #frame-canvas { object-fit: contain; }
+  @media (prefers-reduced-motion: reduce) {
+    .petalos { display: none; }
+    .carta-line { transition: opacity .3s; }
   }
 </style>
 </head>
 <body>
 
-<!-- ══════════════════════════════════════
-     PARALLAX FRAMES
-════════════════════════════════════════ -->
-<div class="vs-section" id="vs-section">
+<div class="carga" id="carga"></div>
+
+<!-- ══ ANIMACIÓN ══ -->
+<section class="vs-section" id="vs-section">
   <div class="vs-sticky" id="vs-sticky">
-    <canvas id="frame-canvas"></canvas>
+    <canvas id="frame-canvas" aria-label="Hola linda, solo paso para decir: eres preciosa"></canvas>
     <div id="scroll-hint">
-      <div class="container_mouse">
-        <span class="mouse-btn"><span class="mouse-scroll"></span></span>
-        <span>Scroll</span>
-      </div>
+      <span class="mouse-btn"><span class="mouse-scroll"></span></span>
+      <span id="hint-texto">baja despacito</span>
     </div>
   </div>
-</div>
+</section>
 
-<!-- ══════════════════════════════════════
-     CARTA
-════════════════════════════════════════ -->
-<div class="carta-section" id="carta-section">
+<!-- ══ CARTA ══ -->
+<section class="carta-section" id="carta-section">
   <div class="carta-sticky">
     <div class="carta-inner">
       <span class="carta-line">Y no creas que solo vengo</span>
@@ -429,328 +312,353 @@
       <span class="carta-line firma">— para ti 🤍</span>
     </div>
   </div>
-</div>
+</section>
 
-<!-- ══════════════════════════════════════
-     LIBRO
-════════════════════════════════════════ -->
-<div class="libro-section">
-  <div class="libro-wrapper">
-    <div class="libro-escena" id="libro-escena">
-      <div class="paginas-stack" id="paginas-stack"></div>
-    </div>
-    <div class="libro-controles">
-      <button class="libro-btn" id="btn-anterior">&#8592;</button>
-      <div class="libro-indicador" id="libro-indicador">1 / 1</div>
-      <button class="libro-btn" id="btn-siguiente">&#8594;</button>
-    </div>
+<!-- ══ LIBRO ══ -->
+<section class="libro-section" id="librito">
+  <div class="petalos" id="petalos" aria-hidden="true"></div>
+
+  <header class="libro-cabecera">
+    <p class="libro-kicker">algo bonito, cada día</p>
+    <h2 class="libro-titulo">Tu librito <span>✿</span></h2>
+  </header>
+
+  <div class="libro-escena" id="libro-escena">
+    <div class="hojas-fondo"></div>
+    <div class="espiral" id="espiral" aria-hidden="true"></div>
+    <div class="paginas-stack sin-anim" id="paginas-stack" aria-live="polite"></div>
   </div>
-</div>
 
-<!-- ══════════════════════════════════════
-     LIGHTBOX
-════════════════════════════════════════ -->
-<div id="lightbox">
-  <button id="lightbox-close" title="Cerrar">&#10005;</button>
+  <nav class="libro-controles" aria-label="Páginas">
+    <button class="libro-btn" id="btn-anterior" aria-label="Página anterior">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="libro-indicador" id="libro-indicador">· · ·</div>
+    <button class="libro-btn" id="btn-siguiente" aria-label="Página siguiente">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+  </nav>
+</section>
+
+<button class="saltar" id="saltar" type="button">ir a tu librito ↓</button>
+
+<!-- ══ LIGHTBOX ══ -->
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Foto">
+  <button class="lb-btn" id="lb-cerrar" aria-label="Cerrar">✕</button>
+  <button class="lb-btn" id="lb-ant" aria-label="Foto anterior">‹</button>
   <img id="lightbox-img" src="" alt="">
+  <button class="lb-btn" id="lb-sig" aria-label="Foto siguiente">›</button>
 </div>
 
+<script src="js/pagina.js"></script>
 <script>
 (function () {
+  'use strict';
+
+  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const store = {
+    get(k)    { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
 
   /* ════════════════════════════════════════
-     PARALLAX FRAMES
+     ANIMACIÓN POR FRAMES
   ════════════════════════════════════════ */
-  const BASE_URL = '/img/animation/ezgif-frame-';
-  const EXT      = '.jpg';
-  const TOTAL    = 41;
-  const PAD      = 3;
+  const FRAME_URL = (i) => `img/animation/ezgif-frame-${String(i).padStart(3, '0')}.jpg`;
+  const TOTAL     = 41;
 
   const canvas  = document.getElementById('frame-canvas');
   const ctx     = canvas.getContext('2d');
   const section = document.getElementById('vs-section');
   const sticky  = document.getElementById('vs-sticky');
   const hint    = document.getElementById('scroll-hint');
+  const carga   = document.getElementById('carga');
 
-  const frameImgs = new Array(TOTAL + 1);
-  let currentFrame = 1;
-  let rafPending   = false;
-  let dpr          = window.devicePixelRatio || 1;
+  if (matchMedia('(pointer: coarse)').matches) document.getElementById('hint-texto').textContent = 'desliza despacito';
 
-  function padNum(n)  { return String(n).padStart(PAD, '0'); }
-  function urlF(i)    { return BASE_URL + padNum(i) + EXT; }
+  const frames = new Array(TOTAL + 1);
+  let actualFrame = 1;
 
-  function drawFrame(img) {
+  /* Tapa la marca de agua de FlipaClip con papel limpio del frame 1
+     (coordenadas en píxeles de la imagen 576×1024) */
+  const PARCHES = [[500, 848, 52, 38], [507, 886, 45, 39], [499, 925, 53, 51], [501, 884, 7, 15]];
+  const PARCHE_DY = -330;
+
+  function dibujar(img) {
     if (!img || !img.complete || !img.naturalWidth) return;
     const cw = canvas.width, ch = canvas.height;
-    const iw = img.naturalWidth, ih = img.naturalHeight;
-    const scale = Math.min(cw / iw, ch / ih);
-    const sw = iw * scale, sh = ih * scale;
-    const sx = (cw - sw) / 2, sy = (ch - sh) / 2;
+    const s  = Math.min(cw / img.naturalWidth, ch / img.naturalHeight);
+    const w  = img.naturalWidth * s, h = img.naturalHeight * s;
+    const ox = (cw - w) / 2, oy = (ch - h) / 2;
     ctx.clearRect(0, 0, cw, ch);
-    ctx.drawImage(img, sx, sy, sw, sh);
-  }
-
-  function resizeCanvas() {
-    dpr = window.devicePixelRatio || 1;
-    canvas.width  = Math.round(sticky.offsetWidth  * dpr);
-    canvas.height = Math.round(sticky.offsetHeight * dpr);
-    if (frameImgs[currentFrame]?.complete) drawFrame(frameImgs[currentFrame]);
-  }
-
-  function preloadAll(onDone) {
-    let count = TOTAL;
-    for (let i = 1; i <= TOTAL; i++) {
-      const img = new Image();
-      img.onload = img.onerror = function () {
-        if (--count === 0 && onDone) onDone();
-      };
-      img.src = urlF(i);
-      frameImgs[i] = img;
+    ctx.drawImage(img, ox, oy, w, h);
+    const limpio = frames[1];
+    if (limpio && limpio.naturalWidth === 576) {
+      PARCHES.forEach(([x, y, pw, ph]) => {
+        ctx.drawImage(limpio, x, y + PARCHE_DY, pw, ph, ox + x * s, oy + y * s, pw * s + 0.5, ph * s + 0.5);
+      });
     }
   }
-
-  const ro = new ResizeObserver(resizeCanvas);
-  ro.observe(sticky);
-  resizeCanvas();
-  preloadAll(function () { if (frameImgs[1]) drawFrame(frameImgs[1]); });
+  function ajustarCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width  = Math.round(sticky.clientWidth  * dpr);
+    canvas.height = Math.round(sticky.clientHeight * dpr);
+    dibujar(frames[actualFrame]);
+  }
+  /* El frame 1 se pinta apenas llega; el resto carga detrás */
+  function precargar() {
+    let listos = 0;
+    const cargar = (i) => new Promise((ok) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = img.onerror = () => {
+        listos++;
+        carga.style.width = (listos / TOTAL * 100) + '%';
+        if (i === actualFrame) dibujar(img);
+        ok();
+      };
+      img.src = FRAME_URL(i);
+      frames[i] = img;
+    });
+    cargar(1).then(() => {
+      const resto = [];
+      for (let i = 2; i <= TOTAL; i++) resto.push(cargar(i));
+      return Promise.all(resto);
+    }).then(() => carga.classList.add('lista'));
+  }
+  new ResizeObserver(ajustarCanvas).observe(sticky);
+  precargar();
 
   /* ════════════════════════════════════════
      CARTA
   ════════════════════════════════════════ */
   const cartaSection = document.getElementById('carta-section');
-  const cartaLines   = document.querySelectorAll('.carta-line');
-  const numLines     = cartaLines.length;
+  const cartaLines   = cartaSection.querySelectorAll('.carta-line');
+  /* ~55vh de scroll por línea (antes eran 120vh: demasiado en celular) */
+  cartaSection.style.height = (cartaLines.length * 55 + 100) + 'vh';
 
-  function onScroll() {
-    if (rafPending) return;
-    rafPending = true;
-    requestAnimationFrame(function () {
-      rafPending = false;
-
-      /* frames */
-      const rect     = section.getBoundingClientRect();
-      const traveled = -rect.top;
-      const total    = rect.height - window.innerHeight;
-      const progress = Math.min(Math.max(traveled / total, 0), 1);
-      const idx      = Math.min(Math.round(progress * (TOTAL - 1)) + 1, TOTAL);
-
-      if (hint) hint.style.opacity = progress > 0.02 ? '0' : '1';
-
-      if (idx !== currentFrame) {
-        currentFrame = idx;
-        const target = frameImgs[idx];
-        if (target && target.complete) drawFrame(target);
-        else if (target) target.onload = function () { drawFrame(target); };
-      }
-
-      /* carta */
-      if (cartaSection) {
-        const cr        = cartaSection.getBoundingClientRect();
-        const traveledC = -cr.top;
-        const totalC    = cr.height - window.innerHeight;
-        const prog      = Math.min(Math.max(traveledC / totalC, 0), 1);
-        const visible   = Math.floor(prog * numLines);
-        cartaLines.forEach(function (line, i) {
-          if (i < visible) line.classList.add('visible');
-          else             line.classList.remove('visible');
-        });
-      }
-    });
+  function progreso(el) {
+    const r = el.getBoundingClientRect();
+    const total = r.height - window.innerHeight;
+    return total <= 0 ? 1 : Math.min(Math.max(-r.top / total, 0), 1);
   }
 
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('orientationchange', function () { setTimeout(resizeCanvas, 200); });
+  let rafPendiente = false;
+  function onScroll() {
+    if (rafPendiente) return;
+    rafPendiente = true;
+    requestAnimationFrame(() => {
+      rafPendiente = false;
+
+      const p   = progreso(section);
+      const idx = Math.min(Math.round(p * (TOTAL - 1)) + 1, TOTAL);
+      hint.style.opacity = p > 0.02 ? '0' : '1';
+      if (idx !== actualFrame) {
+        actualFrame = idx;
+        dibujar(frames[idx]);
+      }
+
+      const visibles = Math.floor(progreso(cartaSection) * cartaLines.length * 1.02);
+      cartaLines.forEach((l, i) => l.classList.toggle('visible', i < visibles));
+    });
+  }
+  addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
   /* ════════════════════════════════════════
      LIBRO
-  ════════════════════════════════════════
-
-  titulo : encabezado en cursiva (opcional)
-  texto  : contenido manuscrito  (opcional, acepta HTML)
-  imagen : ruta a foto           (opcional)
-  video  : URL embed de YouTube  (opcional)
-  */
-  const paginas = [
-    {
-      titulo: 'Introducción',
-      texto:
-        'Hola tú. <3<br><br>' +
-        'No sé si esto te sorprende,<br>' +
-        'pero aquí estoy,<br>' +
-        'empezando este librito<br>' +
-        'solo para ti.<br><br>' +
-        'Cada página es un día,<br>' +
-        'cada día es algo tuyo.<br><br>' +
-        'Bienvenida.'
-    },
-    {
-      titulo: 'Día 2',
-      imagen: '/img/arbolcerezo.jpeg',
-      texto:
-        'Hola linda<br><br>' +
-        'Hoy más que algo especial,<br>' +
-        'quería que vieras un árbol lindo<br>' +
-        'que me encontré en el camino.<br><br>' +
-        'Estaba lindo y me recordó<br>' +
-        'un poco a ti: alta, bonita<br>' +
-        'y floreciendo junto al sol ❤️<br><br>' +
-        'Espero que te guste.'
-    },
-    {
-      titulo: 'Día 3',
-      texto:
-        'Vuelve mañana ;)<br><br>' +
-        'Aquí habrá algo nuevo<br>' +
-        'esperándote...'
-    }
-    /*
-    ── Para agregar más días copia este bloque: ──
-
-    ,{
-      titulo: 'Día 4',
-      texto:  'Tu mensaje aquí.'
-    }
-
-    ── Con imagen: ──
-
-    ,{
-      titulo: 'Día 5',
-      imagen: 'img/tu-foto.jpg',
-      texto:  'Pie de foto opcional.'
-    }
-
-    ── Con video de YouTube: ──
-
-    ,{
-      titulo: 'Día 6',
-      video:  'https://www.youtube.com/embed/ID_DEL_VIDEO',
-      texto:  'Escucha esto pensando en ti.'
-    }
-    */
-  ];
-
-  /* ── Construye HTML de una página ── */
-  function buildPagina(data, num) {
-    let html = '<div class="pagina-cara">';
-    html += '<div class="pagina-contenido">';
-    if (data.titulo) html += `<p class="pagina-titulo">${data.titulo}</p>`;
-    if (data.imagen) html += `<img class="pagina-img" src="${data.imagen}" alt="imagen día ${num}">`;
-    if (data.video)  html += `<iframe class="pagina-video" src="${data.video}" allowfullscreen></iframe>`;
-    if (data.texto)  html += `<p class="pagina-texto">${data.texto}</p>`;
-    html += '</div>';
-    html += `<div class="num-pagina">— ${num} —</div>`;
-    html += '</div>';
-    return html;
-  }
-
-  /* ── Renderiza páginas ── */
+  ════════════════════════════════════════ */
+  const libro     = document.getElementById('librito');
   const stack     = document.getElementById('paginas-stack');
-  const totalPags = paginas.length;
-
-  paginas.forEach(function (pag, i) {
-    const el = document.createElement('div');
-    el.className    = 'pagina-card ' + (i === 0 ? 'activa' : 'entrando');
-    el.style.zIndex = totalPags - i;
-    el.innerHTML    = buildPagina(pag, i + 1);
-    stack.appendChild(el);
-  });
-
-  const cards     = document.querySelectorAll('.pagina-card');
   const indicador = document.getElementById('libro-indicador');
   const btnAnt    = document.getElementById('btn-anterior');
   const btnSig    = document.getElementById('btn-siguiente');
+  const saltar    = document.getElementById('saltar');
 
-  let actual   = 0;
+  document.getElementById('espiral').innerHTML = '<span></span>'.repeat(YB.ANILLOS);
+
+  let paginas = [];       // páginas ya desbloqueadas
+  let cards   = [];
+  let actual  = 0;
   let animando = false;
+  let libroVisible = false;
 
-  function actualizarUI() {
-    indicador.textContent = `${actual + 1} / ${totalPags}`;
-    btnAnt.disabled = actual === 0;
-    btnSig.disabled = actual === totalPags - 1;
-  }
+  /* Qué tan lejos llegó en visitas anteriores (para marcar "Nuevo" y abrir donde va) */
+  const vistoAntes = parseInt(store.get('yb-visto') || '-1', 10);
+  let visto = vistoAntes;
 
-  function irA(nuevo) {
-    if (animando || nuevo < 0 || nuevo >= totalPags || nuevo === actual) return;
-    animando = true;
-
-    const anterior = actual;
-    const avanza   = nuevo > anterior;
-
-    if (avanza) {
-      cards[anterior].className = 'pagina-card saliendo';
-      cards[nuevo].className    = 'pagina-card activa';
-    } else {
-      cards[anterior].className = 'pagina-card entrando';
-      cards[nuevo].className    = 'pagina-card activa';
+  async function cargarPaginas() {
+    try {
+      const r = await fetch('data/paginas.json', { cache: 'no-cache' });
+      if (!r.ok) throw new Error(r.status);
+      return (await r.json()).paginas || [];
+    } catch (e) {
+      console.error('No se pudo cargar data/paginas.json', e);
+      return [{ titulo: 'Ups…', texto: 'No pude abrir el librito.\nIntenta recargar la página 🤍' }];
     }
-
-    actual = nuevo;
-    actualizarUI();
-    setTimeout(function () { animando = false; }, 800);
   }
 
-  btnSig.addEventListener('click', function () { irA(actual + 1); });
-  btnAnt.addEventListener('click', function () { irA(actual - 1); });
+  function montar(todas) {
+    const hoy = YB.hoyISO();
+    paginas = todas.filter((p) => !p.fecha || p.fecha <= hoy);
+    const proxima = todas.filter((p) => p.fecha && p.fecha > hoy)
+                         .sort((a, b) => a.fecha.localeCompare(b.fecha))[0];
 
-  /* Swipe táctil */
-  let touchStartX = 0;
-  let touchStartY = 0;
+    let html = '';
+    paginas.forEach((p, i) => {
+      let sticker = '';
+      if (vistoAntes >= 0 && i > vistoAntes) sticker = 'Nuevo';
+      else if (p.fecha === hoy && i > 0)     sticker = 'Hoy';
+      html += `<div class="pagina-card" data-i="${i}">${YB.renderPagina(p, i + 1, { sticker })}</div>`;
+    });
+    html += `<div class="pagina-card" data-i="${paginas.length}">${YB.renderTeaser(paginas.length + 1, proxima && proxima.fecha)}</div>`;
+    stack.innerHTML = html;
+    cards = [...stack.children];
+
+    /* Abre en la primera página que aún no ha visto */
+    actual = vistoAntes < 0 ? 0 : Math.max(0, Math.min(vistoAntes + 1, paginas.length - 1));
+    pintar();
+    requestAnimationFrame(() => requestAnimationFrame(() => stack.classList.remove('sin-anim')));
+
+    actualizarCuenta();
+    setInterval(actualizarCuenta, 30000);
+  }
+
+  function pintar() {
+    cards.forEach((c, i) => {
+      c.classList.toggle('volteada', i < actual);
+      c.classList.toggle('activa',   i === actual);
+      c.classList.toggle('debajo',   i === actual + 1);
+      c.classList.toggle('oculta',   i > actual + 1);
+      c.setAttribute('aria-hidden', i === actual ? 'false' : 'true');
+      c.inert = i !== actual;
+    });
+    const enTeaser = actual === paginas.length;
+    indicador.textContent = enTeaser ? 'pronto…' : `${actual + 1} / ${paginas.length}`;
+    btnAnt.disabled = actual === 0;
+    btnSig.disabled = actual === cards.length - 1;
+    marcarVisto();
+  }
+
+  function marcarVisto() {
+    if (!libroVisible || actual >= paginas.length || actual <= visto) return;
+    visto = actual;
+    store.set('yb-visto', String(visto));
+  }
+
+  function irA(n) {
+    if (animando || n < 0 || n >= cards.length || n === actual) return;
+    animando = true;
+    actual = n;
+    pintar();
+    setTimeout(() => { animando = false; }, reducido ? 50 : 650);
+  }
+
+  function actualizarCuenta() {
+    stack.querySelectorAll('[data-hasta]').forEach((el) => {
+      el.textContent = YB.textoCuenta(el.dataset.hasta);
+    });
+  }
+
+  btnSig.addEventListener('click', () => irA(actual + 1));
+  btnAnt.addEventListener('click', () => irA(actual - 1));
+
+  /* Swipe */
   const escena = document.getElementById('libro-escena');
-
-  escena.addEventListener('touchstart', function (e) {
-    touchStartX = e.touches[0].clientX;
-    touchStartY = e.touches[0].clientY;
+  let tx = 0, ty = 0;
+  escena.addEventListener('touchstart', (e) => {
+    tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+  }, { passive: true });
+  escena.addEventListener('touchend', (e) => {
+    if (e.target.closest('.fotos-3')) return;           // deja deslizar el carrusel de fotos
+    const dx = tx - e.changedTouches[0].clientX;
+    const dy = Math.abs(ty - e.changedTouches[0].clientY);
+    if (Math.abs(dx) < 45 || dy > Math.abs(dx)) return;
+    irA(actual + (dx > 0 ? 1 : -1));
   }, { passive: true });
 
-  escena.addEventListener('touchend', function (e) {
-    const diffX = touchStartX - e.changedTouches[0].clientX;
-    const diffY = Math.abs(touchStartY - e.changedTouches[0].clientY);
-    /* solo swipe horizontal y con movimiento suficiente */
-    if (Math.abs(diffX) < 40 || diffY > 60) return;
-    if (diffX > 0) irA(actual + 1);
-    else           irA(actual - 1);
-  }, { passive: true });
-
-  /* Teclado */
-  document.addEventListener('keydown', function (e) {
+  /* Teclado: solo cuando el libro está en pantalla y no hay foto abierta */
+  document.addEventListener('keydown', (e) => {
+    if (lb.classList.contains('visible')) {
+      if (e.key === 'Escape')     cerrarLb();
+      if (e.key === 'ArrowRight') moverLb(1);
+      if (e.key === 'ArrowLeft')  moverLb(-1);
+      return;
+    }
+    if (!libroVisible) return;
     if (e.key === 'ArrowRight') irA(actual + 1);
     if (e.key === 'ArrowLeft')  irA(actual - 1);
   });
 
-  actualizarUI();
+  /* Saber si el libro está en pantalla */
+  new IntersectionObserver(([en]) => {
+    libroVisible = en.isIntersecting;
+    saltar.classList.toggle('mostrar', !libroVisible && vistoAntes >= 0);
+    marcarVisto();
+  }, { threshold: 0.35 }).observe(libro);
 
-  /* ════════════════════════════════════════
-     LIGHTBOX
-  ════════════════════════════════════════ */
-  const lightbox      = document.getElementById('lightbox');
-  const lightboxImg   = document.getElementById('lightbox-img');
-  const lightboxClose = document.getElementById('lightbox-close');
-
-  document.addEventListener('click', function (e) {
-    if (e.target.classList.contains('pagina-img')) {
-      lightboxImg.src = e.target.src;
-      lightbox.classList.add('visible');
-      document.body.style.overflow = 'hidden';
-    }
+  saltar.addEventListener('click', () => {
+    libro.scrollIntoView({ behavior: reducido ? 'auto' : 'smooth' });
   });
 
-  function cerrarLightbox() {
-    lightbox.classList.remove('visible');
-    document.body.style.overflow = '';
-    setTimeout(function () { lightboxImg.src = ''; }, 300);
+  cargarPaginas().then(montar);
+
+  /* Pétalos */
+  if (!reducido) {
+    const cont = document.getElementById('petalos');
+    for (let i = 0; i < 14; i++) {
+      const p = document.createElement('span');
+      p.className = 'petalo';
+      const s = 0.6 + Math.random() * 0.8;
+      p.style.cssText = `left:${Math.random() * 100}%;animation-duration:${12 + Math.random() * 14}s;` +
+                        `animation-delay:${-Math.random() * 20}s;transform:scale(${s});width:${10 * s}px;height:${14 * s}px;opacity:${0.35 + Math.random() * 0.45}`;
+      cont.appendChild(p);
+    }
   }
 
-  lightboxClose.addEventListener('click', cerrarLightbox);
+  /* ════════════════════════════════════════
+     LIGHTBOX (con galería por página)
+  ════════════════════════════════════════ */
+  const lb    = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lightbox-img');
+  const lbAnt = document.getElementById('lb-ant');
+  const lbSig = document.getElementById('lb-sig');
+  let galeria = [], gi = 0;
 
-  lightbox.addEventListener('click', function (e) {
-    if (e.target === lightbox) cerrarLightbox();
-  });
+  function mostrarLb() {
+    lbImg.src = galeria[gi];
+    lbAnt.hidden = lbSig.hidden = galeria.length < 2;
+  }
+  function moverLb(d) {
+    if (galeria.length < 2) return;
+    gi = (gi + d + galeria.length) % galeria.length;
+    mostrarLb();
+  }
+  function cerrarLb() {
+    lb.classList.remove('visible');
+    document.body.style.overflow = '';
+  }
 
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') cerrarLightbox();
+  stack.addEventListener('click', (e) => {
+    const img = e.target.closest('.polaroid img');
+    if (!img) return;
+    galeria = [...img.closest('.fotos').querySelectorAll('img')].map((x) => x.currentSrc || x.src);
+    gi = +img.dataset.foto || 0;
+    mostrarLb();
+    lb.classList.add('visible');
+    document.body.style.overflow = 'hidden';
   });
+  document.getElementById('lb-cerrar').addEventListener('click', cerrarLb);
+  lbAnt.addEventListener('click', (e) => { e.stopPropagation(); moverLb(-1); });
+  lbSig.addEventListener('click', (e) => { e.stopPropagation(); moverLb(1); });
+  lb.addEventListener('click', (e) => { if (e.target === lb) cerrarLb(); });
+
+  let lx = 0;
+  lb.addEventListener('touchstart', (e) => { lx = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener('touchend', (e) => {
+    const dx = lx - e.changedTouches[0].clientX;
+    if (Math.abs(dx) > 45) moverLb(dx > 0 ? 1 : -1);
+  }, { passive: true });
 
 })();
 </script>
