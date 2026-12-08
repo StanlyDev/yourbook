@@ -17,8 +17,6 @@
   position: relative;
   width: min(400px, 90vw);
   height: clamp(440px, calc(100svh - 230px), 600px);
-  perspective: 2200px;
-  perspective-origin: 50% 0%;
 }
 /* Sombra en la mesa */
 .libro-escena::after {
@@ -61,27 +59,45 @@
   box-shadow: 0 2px 3px rgba(0,0,0,.25);
 }
 
-/* ── Stack ── */
+/* ── Stack ──
+   Sin preserve-3d ni backface-visibility: en Safari iOS esa combinación
+   con una hoja que tiene scroll adentro deja la página en blanco.
+   Cada hoja gira con su propia perspectiva y se desvanece al pasar los 90°. */
 .paginas-stack {
   position: absolute;
   inset: 0;
-  transform-style: preserve-3d;
   z-index: 1;
 }
 .pagina-card {
   position: absolute;
   inset: 0;
   transform-origin: 50% 0%;
-  transform-style: preserve-3d;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  transition: transform .85s cubic-bezier(.55,.05,.35,1), opacity .2s ease .6s;
-  will-change: transform;
+  transform: perspective(2200px) rotateX(0deg);
+  opacity: 1;
+  visibility: visible;
 }
-.pagina-card.activa   { z-index: 30; transform: rotateX(0deg); opacity: 1; transition: transform .85s cubic-bezier(.55,.05,.35,1), opacity .1s; }
-.pagina-card.debajo   { z-index: 20; transform: rotateX(0deg); opacity: 1; }
-.pagina-card.volteada { z-index: 40; transform: rotateX(118deg); opacity: 0; pointer-events: none; }
-.pagina-card.oculta   { z-index: 0;  opacity: 0; visibility: hidden; transition: none; }
+.pagina-card.activa {
+  z-index: 30;
+  transition: transform .8s cubic-bezier(.55,.05,.35,1), opacity .15s ease, visibility 0s;
+}
+.pagina-card.debajo {
+  z-index: 20;
+  transition: visibility 0s, opacity 0s;
+}
+.pagina-card.volteada {
+  z-index: 40;
+  transform: perspective(2200px) rotateX(100deg);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform .8s cubic-bezier(.55,.05,.35,1), opacity .25s ease .4s, visibility 0s linear .8s;
+}
+.pagina-card.oculta {
+  z-index: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: none;
+}
 .paginas-stack.sin-anim .pagina-card { transition: none !important; }
 
 /* ── Cara de la hoja ── */
@@ -96,8 +112,6 @@
   background: var(--papel);
   box-shadow: var(--sombra), inset 0 0 60px rgba(214,180,140,.12);
   overflow: hidden;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
   color: var(--tinta);
 }
 /* agujeros del espiral */
